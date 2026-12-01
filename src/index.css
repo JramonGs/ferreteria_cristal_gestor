@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+@media print {
+  header,
+  nav,
+  footer,
+  aside,
+  [role="dialog"],
+  [role="status"],
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+  }
+}
