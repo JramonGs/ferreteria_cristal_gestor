@@ -1,17 +1,41 @@
 # Ferretería Cristal — Sistema Administrativo, Inventario y POS
 
-Sistema web administrativo, de control de inventario y punto de venta (POS) para mostrador y almacén.
+Aplicación web administrativa, de control de inventario y punto de venta para
+**Ferretería Cristal S.A. de C.V.**
 
-## Cliente
-* **Empresa:** Ferretería Cristal S.A. de C.V. (Área de Mostrador, Almacén y POS)
-* **Equipo:** Los Ágiles — Guzman, Arce, Torres, Almada y Briceño (ITSON · Métodos Ágiles de Desarrollo 2026)
+## Equipo
 
-## Sistema desplegado
-* **URL de producción:** _Actualizar al conectar Vercel_
+Los Ágiles — ITSON · Métodos Ágiles de Desarrollo 2026
 
-## Instalación, ejecución y pruebas
-1. Clonar el repositorio e instalar dependencias:
-   ```bash
-   git clone <URL_DEL_NUEVO_REPO>
-   cd ferreteria-cristal-pos
-   npm install
+## Producción
+
+- **URL de Vercel:** _Pendiente de despliegue_
+
+## Requisitos
+
+- Node.js 22.12.0 o superior
+- npm
+
+## Instalación y desarrollo
+
+```bash
+git clone https://github.com/JramonGs/ferreteria_cristal_gestor.git
+cd ferreteria_cristal_gestor
+npm ci
+npm run dev
+```
+
+## Build y pruebas
+
+```bash
+npm run build
+npm test
+```
+
+Vitest se ejecuta en modo `run`; los tests no requieren iniciar el servidor de
+desarrollo.
+
+## Integración continua
+
+GitHub Actions ejecuta `npm ci`, `npm run build` y `npm test` en cada `push` y
+`pull_request` dirigido a `main`.
