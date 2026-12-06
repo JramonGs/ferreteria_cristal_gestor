@@ -9,7 +9,7 @@ Los Ágiles — ITSON · Métodos Ágiles de Desarrollo 2026
 
 ## Producción
 
-- **URL de Vercel:** _Pendiente de despliegue_
+- **URL de Vercel:** https://ferreteriacristalgestor.vercel.app/
 
 ## Requisitos
 
