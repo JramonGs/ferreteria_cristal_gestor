@@ -6,14 +6,17 @@ import { Footer } from './components/Footer';
 import { HomeView } from './components/HomeView';
 import { ResultsView } from './components/ResultsView';
 import { POSView } from './components/POSView';
+import { ConfirmationModal } from './components/ConfirmationModal';
+import { TicketView } from './components/TicketView';
 
 export function App() {
-  const [products] = useState<Product[]>(initialProducts);
+  const [products, setProducts] = useState<Product[]>(initialProducts);
   const [cart, setCart] = useState<CartItem[]>([]);
-  const [sales] = useState<Sale[]>([]);
-  const [lastSale] = useState<Sale | null>(null);
+  const [sales, setSales] = useState<Sale[]>([]);
+  const [lastSale, setLastSale] = useState<Sale | null>(null);
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
+  const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
 
   const handleNavigate = (nextView: ActiveView) => {
@@ -71,6 +74,27 @@ export function App() {
     setCart([]);
   };
 
+  const handleConfirmSale = (sale: Sale) => {
+    setProducts((prevProducts) =>
+      prevProducts.map((product) => {
+        const soldItem = sale.items.find(
+          (item) => item.product.id === product.id
+        );
+        if (!soldItem) return product;
+        return {
+          ...product,
+          stock: Math.max(0, product.stock - soldItem.quantity),
+        };
+      })
+    );
+
+    setSales((prevSales) => [sale, ...prevSales]);
+    setLastSale(sale);
+    setCart([]);
+    setIsCheckoutOpen(false);
+    setActiveView('ticket');
+  };
+
   const totalCartUnits = cart.reduce((acc, item) => acc + item.quantity, 0);
   const lowStockProducts = products.filter((product) => product.stock <= 5);
 
@@ -117,27 +141,22 @@ export function App() {
             onUpdateQuantity={handleUpdateQuantity}
             onRemoveFromCart={handleRemoveFromCart}
             onClearCart={handleClearCart}
-            onProceedToCheckout={() => {
-              // Se conectará con ConfirmationModal en el PR del Integrante 4
-            }}
+            onProceedToCheckout={() => setIsCheckoutOpen(true)}
           />
         )}
 
         {activeView === 'ticket' && (
-          <section className="mx-auto max-w-3xl px-4 py-12 text-center">
-            <div className="rounded-xl border border-[#E5E7EB] bg-white p-8">
-              <h2 className="text-lg font-bold text-[#172033]">
-                {lastSale
-                  ? `Ticket ${lastSale.folio}`
-                  : 'Todavía no existe un ticket'}
-              </h2>
-              <p className="mt-1 text-sm text-[#64748B]">
-                Vista lista para integrar TicketView.tsx del Integrante 4.
-              </p>
-            </div>
-          </section>
+          <TicketView sale={lastSale} onNavigate={handleNavigate} />
         )}
       </main>
+
+      <ConfirmationModal
+        isOpen={isCheckoutOpen}
+        cart={cart}
+        products={products}
+        onClose={() => setIsCheckoutOpen(false)}
+        onConfirmSale={handleConfirmSale}
+      />
 
       <Footer />
     </div>
