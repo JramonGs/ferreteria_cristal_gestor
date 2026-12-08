@@ -35,6 +35,21 @@ npm test
 Vitest se ejecuta en modo `run`; los tests no requieren iniciar el servidor de
 desarrollo.
 
+## Inicio de sesión
+
+La aplicación requiere una cuenta de Supabase Auth con el proveedor **Email**
+habilitado. Configura las variables locales copiando el archivo de ejemplo:
+
+```powershell
+Copy-Item .env.example .env.local
+```
+
+Completa `VITE_SUPABASE_URL` y `VITE_SUPABASE_ANON_KEY` con los valores de
+**Project Settings → API**. No uses una clave `service_role` o secret en el
+frontend. Crea usuarios desde **Authentication → Users**; la aplicación permite
+iniciar sesión y cerrar sesión, y bloquea el acceso al POS sin una sesión.
+`.env.local` está excluido de Git.
+
 ## Integración continua
 
 GitHub Actions ejecuta `npm ci`, `npm run build` y `npm test` en cada `push` y
