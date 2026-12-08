@@ -7,6 +7,7 @@ import { HomeView } from './components/HomeView';
 import { ResultsView } from './components/ResultsView';
 import { POSView } from './components/POSView';
 import { CheckoutModal } from './components/CheckoutModal';
+import { TicketView } from './components/TicketView';
 import { LoginView } from './components/LoginView';
 import { isSupabaseConfigured, supabase } from './services/supabase';
 import {
@@ -365,6 +366,7 @@ function POSApplication({ user, profile, onSignOut }: POSApplicationProps) {
       setSales((currentSales) => [sale, ...currentSales]);
       setCart([]);
       setIsCheckoutOpen(false);
+      setActiveView('ticket');
     } catch (error) {
       setCheckoutError(
         error instanceof Error
@@ -509,29 +511,7 @@ function POSApplication({ user, profile, onSignOut }: POSApplicationProps) {
             )}
 
             {activeView === 'ticket' && (
-              <section className="mx-auto max-w-3xl px-4 py-12 text-center">
-                <div className="rounded-xl border border-[#E5E7EB] bg-white p-8">
-                  <h2 className="text-lg font-bold text-[#172033]">
-                    {lastSale
-                      ? `Ticket ${lastSale.folio}`
-                      : 'Todavía no existe un ticket'}
-                  </h2>
-                  {lastSale ? (
-                    <p className="mt-2 text-sm text-[#64748B]">
-                      {lastSale.items.length} partida(s) ·{' '}
-                      {lastSale.paymentMethod} ·{' '}
-                      {new Intl.NumberFormat('es-MX', {
-                        style: 'currency',
-                        currency: 'MXN',
-                      }).format(lastSale.total)}
-                    </p>
-                  ) : (
-                    <p className="mt-1 text-sm text-[#64748B]">
-                      Las ventas confirmadas se guardan en Supabase.
-                    </p>
-                  )}
-                </div>
-              </section>
+              <TicketView sale={lastSale} onNavigate={handleNavigate} />
             )}
           </>
         )}
