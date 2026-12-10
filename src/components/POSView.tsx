@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
 import type { CartItem, Product } from '../types';
+import { calculateTotals, formatMXN } from '../utils/formatters';
 import {
   Calendar,
   CreditCard,
@@ -23,14 +24,6 @@ interface POSViewProps {
   onClearCart: () => void;
   onProceedToCheckout: () => void;
 }
-
-const IVA_RATE = 0.16;
-
-const formatMXN = (amount: number): string =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(amount);
 
 const normalizeText = (value: string): string =>
   value
@@ -62,17 +55,10 @@ export function POSView({
     );
   }, [products, quickQuery]);
 
-  const subtotal = useMemo(
-    () =>
-      cart.reduce(
-        (acc, item) => acc + item.product.price * item.quantity,
-        0
-      ),
-    [cart]
-  );
-
-  const iva = subtotal * IVA_RATE;
-  const total = subtotal + iva;
+const { subtotal, iva, total } = useMemo(
+  () => calculateTotals(cart),
+  [cart]
+);
 
   const currentDate = new Intl.DateTimeFormat('es-MX', {
     dateStyle: 'medium',

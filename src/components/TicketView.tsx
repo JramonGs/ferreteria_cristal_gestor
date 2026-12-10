@@ -1,4 +1,5 @@
 import type { ActiveView, Sale } from '../types';
+import { formatMXN } from '../utils/formatters';
 import {
   CheckCircle2,
   Home,
@@ -11,12 +12,6 @@ interface TicketViewProps {
   sale: Sale | null;
   onNavigate: (view: ActiveView) => void;
 }
-
-const formatMXN = (amount: number): string =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(amount);
 
 export function TicketView({ sale, onNavigate }: TicketViewProps) {
   if (!sale) {

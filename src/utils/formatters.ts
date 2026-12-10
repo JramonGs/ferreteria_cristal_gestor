@@ -1,5 +1,19 @@
 import type { CartItem, StockStatus } from '../types';
 
+export const IVA_RATE = 0.16;
+
+export interface FinancialTotals {
+  subtotal: number;
+  iva: number;
+  total: number;
+}
+
+export const formatMXN = (amount: number): string =>
+  new Intl.NumberFormat('es-MX', {
+    style: 'currency',
+    currency: 'MXN',
+  }).format(amount);
+
 const mxnFormatter = new Intl.NumberFormat('es-MX', {
   style: 'currency',
   currency: 'MXN',
@@ -38,12 +52,15 @@ export function getStockStatus(stock: number): StockStatus {
   return 'Disponible';
 }
 
-export function calculateTotals(cart: CartItem[]) {
-  const subtotal = cart.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
+export const calculateTotals = (
+  items: readonly CartItem[]
+): FinancialTotals => {
+  const subtotal = items.reduce(
+    (acc, item) => acc + item.product.price * item.quantity,
     0
   );
-  const iva = subtotal * 0.16;
+  const iva = subtotal * IVA_RATE;
   const total = subtotal + iva;
+
   return { subtotal, iva, total };
-}
+};

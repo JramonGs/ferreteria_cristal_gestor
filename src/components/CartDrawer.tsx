@@ -1,5 +1,6 @@
 import { useEffect, useMemo } from 'react';
 import type { CartItem, Product } from '../types';
+import { calculateTotals, formatMXN } from '../utils/formatters';
 import {
   ArrowRight,
   CreditCard,
@@ -22,14 +23,6 @@ interface CartDrawerProps {
   onProceedToCheckout: () => void;
   onNavigateToPOS: () => void;
 }
-
-const IVA_RATE = 0.16;
-
-const formatMXN = (amount: number): string =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(amount);
 
 export function CartDrawer({
   isOpen,
@@ -60,14 +53,10 @@ export function CartDrawer({
     [cart]
   );
 
-  const subtotal = useMemo(
-    () =>
-      cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0),
-    [cart]
-  );
-
-  const iva = subtotal * IVA_RATE;
-  const total = subtotal + iva;
+const { subtotal, iva, total } = useMemo(
+  () => calculateTotals(cart),
+  [cart]
+);
 
   if (!isOpen) return null;
 

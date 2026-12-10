@@ -1,4 +1,5 @@
 import type { ActiveView, Product, Sale } from '../types';
+import { formatMXN } from '../utils/formatters';
 import {
   AlertTriangle,
   ArrowRight,
@@ -17,12 +18,6 @@ interface HomeViewProps {
   lastSale: Sale | null;
   onNavigate: (view: ActiveView) => void;
 }
-
-const formatMXN = (amount: number): string =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(amount);
 
 export function HomeView({
   products,
