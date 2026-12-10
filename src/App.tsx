@@ -8,6 +8,7 @@ import { ResultsView } from './components/ResultsView';
 import { POSView } from './components/POSView';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { TicketView } from './components/TicketView';
+import { CartDrawer } from './components/CartDrawer';
 import { Toast } from './components/Toast';
 
 const CART_STORAGE_KEY = 'fc_pos_cart_v1';
@@ -48,6 +49,7 @@ export function App() {
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [isCartOpen, setIsCartOpen] = useState<boolean>(false);
   const [toast, setToast] = useState<ToastNotification | null>(null);
 
 const showToast = useCallback(
@@ -86,10 +88,11 @@ useEffect(() => {
 }, [lastSale]);
 
   const handleNavigate = (nextView: ActiveView) => {
-    setIsMenuOpen(false);
-    if (nextView === activeView) return;
-    setActiveView(nextView);
-  };
+  setIsMenuOpen(false);
+  setIsCartOpen(false);
+  if (nextView === activeView) return;
+  setActiveView(nextView);
+};
 
   const handleAddToCart = (product: Product) => {
     if (product.stock <= 0) return;
@@ -179,7 +182,7 @@ const handleConfirmSale = (sale: Sale) => {
         lowStockProducts={lowStockProducts}
         isMenuOpen={isMenuOpen}
         onToggleMenu={() => setIsMenuOpen((prev) => !prev)}
-        onOpenCart={() => handleNavigate('pos')}
+        onOpenCart={() => setIsCartOpen(true)}
         onNavigateHome={() => handleNavigate('home')}
         onSelectLowStockProduct={(product) => {
           setSearchQuery(product.sku);
@@ -230,6 +233,18 @@ const handleConfirmSale = (sale: Sale) => {
         products={products}
         onClose={() => setIsCheckoutOpen(false)}
         onConfirmSale={handleConfirmSale}
+      />
+
+      <CartDrawer
+        isOpen={isCartOpen}
+        cart={cart}
+        products={products}
+        onClose={() => setIsCartOpen(false)}
+        onUpdateQuantity={handleUpdateQuantity}
+        onRemoveFromCart={handleRemoveFromCart}
+        onClearCart={handleClearCart}
+        onProceedToCheckout={() => setIsCheckoutOpen(true)}
+        onNavigateToPOS={() => handleNavigate('pos')}
       />
 
       <Footer />
