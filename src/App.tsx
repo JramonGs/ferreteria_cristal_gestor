@@ -50,16 +50,16 @@ export function App() {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [toast, setToast] = useState<ToastNotification | null>(null);
 
-  const showToast = useCallback(
-  (message: string, type: ToastNotification['type'] = 'info') => {
-    setToast({
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      message,
-      type,
-    });
-  },
-  []
-);
+const showToast = useCallback(
+    (message: string, type: ToastNotification['type'] = 'info') => {
+      setToast({
+        id: Date.now(),
+        message,
+        type,
+      });
+    },
+    []
+  );
 
 const dismissToast = useCallback(() => {
   setToast(null);

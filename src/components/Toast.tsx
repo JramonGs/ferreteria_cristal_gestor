@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 import type { ToastNotification } from '../types';
 import {
   AlertCircle,
-  AlertTriangle,
   CheckCircle2,
   Info,
   X,
@@ -43,12 +42,6 @@ export function Toast({ toast, onClose }: ToastProps) {
       badgeBg: 'bg-[#1D5D8F]/10',
       iconColor: 'text-[#1D5D8F]',
       Icon: Info,
-    },
-    warning: {
-      border: 'border-[#F59E0B]',
-      badgeBg: 'bg-[#F59E0B]/15',
-      iconColor: 'text-[#F59E0B]',
-      Icon: AlertTriangle,
     },
     error: {
       border: 'border-[#C83E4D]',
