@@ -1,17 +1,33 @@
 @import "tailwindcss";
 
 @media print {
-  header,
+  @page {
+    margin: 12mm;
+  }
+
+  body {
+    background-color: #ffffff !important;
+    color: #172033 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  /* Ocultar navegación principal, buscadores, menús laterales, overlays, toasts y botones */
+  body > div > header,
+  body > div > footer,
   nav,
-  footer,
   aside,
-  [role="dialog"],
+  button,
   [role="status"],
+  [role="dialog"],
   .no-print {
     display: none !important;
   }
 
-  body {
-    background: #ffffff !important;
+  main {
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    max-width: 100% !important;
   }
 }
