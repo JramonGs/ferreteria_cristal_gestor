@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import type { ActiveView, CartItem, Product, Sale } from './types';
+import { useCallback, useEffect, useState } from 'react';
+import type { ActiveView, CartItem, Product, Sale ,ToastNotification } from './types';
 import { INITIAL_PRODUCTS as initialProducts } from './data/products';
 import { Header } from './components/Header';
 import { Footer } from './components/Footer';
@@ -8,16 +8,82 @@ import { ResultsView } from './components/ResultsView';
 import { POSView } from './components/POSView';
 import { ConfirmationModal } from './components/ConfirmationModal';
 import { TicketView } from './components/TicketView';
+import { Toast } from './components/Toast';
+
+const CART_STORAGE_KEY = 'fc_pos_cart_v1';
+const LAST_SALE_STORAGE_KEY = 'fc_pos_last_sale_v1';
+
+function loadCartFromStorage(): CartItem[] {
+  try {
+    const raw = window.localStorage.getItem(CART_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed: unknown = JSON.parse(raw);
+    if (!Array.isArray(parsed)) return [];
+    return parsed as CartItem[];
+  } catch {
+    return [];
+  }
+}
+
+function loadLastSaleFromStorage(): Sale | null {
+  try {
+    const raw = window.localStorage.getItem(LAST_SALE_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed: unknown = JSON.parse(raw);
+    if (typeof parsed !== 'object' || parsed === null || !('folio' in parsed)) {
+      return null;
+    }
+    return parsed as Sale;
+  } catch {
+    return null;
+  }
+}
 
 export function App() {
   const [products, setProducts] = useState<Product[]>(initialProducts);
-  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cart, setCart] = useState<CartItem[]>(loadCartFromStorage);
   const [sales, setSales] = useState<Sale[]>([]);
-  const [lastSale, setLastSale] = useState<Sale | null>(null);
+  const [lastSale, setLastSale] = useState<Sale | null>(loadLastSaleFromStorage);
   const [activeView, setActiveView] = useState<ActiveView>('home');
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
   const [isCheckoutOpen, setIsCheckoutOpen] = useState<boolean>(false);
   const [searchQuery, setSearchQuery] = useState<string>('');
+  const [toast, setToast] = useState<ToastNotification | null>(null);
+
+  const showToast = useCallback(
+  (message: string, type: ToastNotification['type'] = 'info') => {
+    setToast({
+      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+      message,
+      type,
+    });
+  },
+  []
+);
+
+const dismissToast = useCallback(() => {
+  setToast(null);
+}, []);
+
+useEffect(() => {
+  try {
+    window.localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cart));
+  } catch {
+    // Ignorar fallos de cuota o modo privado restringido
+  }
+}, [cart]);
+
+useEffect(() => {
+  try {
+    if (lastSale) {
+      window.localStorage.setItem(LAST_SALE_STORAGE_KEY, JSON.stringify(lastSale));
+    } else {
+      window.localStorage.removeItem(LAST_SALE_STORAGE_KEY);
+    }
+  } catch {
+    // Ignorar fallos de almacenamiento local
+  }
+}, [lastSale]);
 
   const handleNavigate = (nextView: ActiveView) => {
     setIsMenuOpen(false);
@@ -74,26 +140,34 @@ export function App() {
     setCart([]);
   };
 
-  const handleConfirmSale = (sale: Sale) => {
-    setProducts((prevProducts) =>
-      prevProducts.map((product) => {
-        const soldItem = sale.items.find(
-          (item) => item.product.id === product.id
-        );
-        if (!soldItem) return product;
-        return {
-          ...product,
-          stock: Math.max(0, product.stock - soldItem.quantity),
-        };
-      })
-    );
+const handleConfirmSale = (sale: Sale) => {
+  // 1. Descontar existencias vendidas del inventario actual
+  setProducts((prevProducts) =>
+    prevProducts.map((product) => {
+      const soldItem = sale.items.find(
+        (item) => item.product.id === product.id
+      );
+      if (!soldItem) return product;
 
-    setSales((prevSales) => [sale, ...prevSales]);
-    setLastSale(sale);
-    setCart([]);
-    setIsCheckoutOpen(false);
-    setActiveView('ticket');
-  };
+      return {
+        ...product,
+        stock: Math.max(0, product.stock - soldItem.quantity),
+      };
+    })
+  );
+
+  // 2. Registrar la operación en el turno y guardar como último comprobante
+  setSales((prevSales) => [sale, ...prevSales]);
+  setLastSale(sale);
+
+  // 3. Vaciar el carrito y cerrar el modal de confirmación
+  setCart([]);
+  setIsCheckoutOpen(false);
+
+  // 4. Redirigir a la vista de ticket y notificar éxito
+  setActiveView('ticket');
+  showToast('La venta se registró correctamente', 'success');
+};
 
   const totalCartUnits = cart.reduce((acc, item) => acc + item.quantity, 0);
   const lowStockProducts = products.filter((product) => product.stock <= 5);
@@ -159,6 +233,9 @@ export function App() {
       />
 
       <Footer />
+
+      <Toast toast={toast} onClose={dismissToast} />
+    
     </div>
   );
 }
