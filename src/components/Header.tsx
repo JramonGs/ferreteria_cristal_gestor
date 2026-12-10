@@ -57,7 +57,7 @@ export function Header({
           type="button"
           onClick={onToggleMenu}
           aria-expanded={isMenuOpen}
-          aria-controls="side-menu-drawer"
+          aria-controls="main-side-menu-drawer"
           aria-label="Abrir menú de navegación"
           className="p-2 rounded-lg text-white hover:bg-[#143A63] focus:outline-none focus:ring-2 focus:ring-[#F6C445] transition-colors cursor-pointer"
         >
