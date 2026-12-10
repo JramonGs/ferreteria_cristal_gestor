@@ -10,6 +10,7 @@ import { ConfirmationModal } from './components/ConfirmationModal';
 import { TicketView } from './components/TicketView';
 import { CartDrawer } from './components/CartDrawer';
 import { Toast } from './components/Toast';
+import { SideMenu } from './components/SideMenu';
 
 const CART_STORAGE_KEY = 'fc_pos_cart_v1';
 const LAST_SALE_STORAGE_KEY = 'fc_pos_last_sale_v1';
@@ -189,6 +190,14 @@ const handleConfirmSale = (sale: Sale) => {
           handleNavigate('results');
         }}
       />
+
+      <SideMenu
+  isOpen={isMenuOpen}
+  activeView={activeView}
+  onClose={() => setIsMenuOpen(false)}
+  onNavigate={handleNavigate}
+  onShowToast={showToast}
+/>
 
       <main className="flex-1">
         {activeView === 'home' && (
