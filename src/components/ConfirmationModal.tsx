@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import type { FormEvent } from 'react';
 import type { CartItem, PaymentMethod, Product, Sale } from '../types';
+import { calculateTotals, formatMXN } from '../utils/formatters';
 import {
   AlertCircle,
   Banknote,
@@ -18,14 +19,6 @@ interface ConfirmationModalProps {
   onClose: () => void;
   onConfirmSale: (sale: Sale) => void;
 }
-
-const IVA_RATE = 0.16;
-
-const formatMXN = (amount: number): string =>
-  new Intl.NumberFormat('es-MX', {
-    style: 'currency',
-    currency: 'MXN',
-  }).format(amount);
 
 const generateSaleFolio = (): string => {
   const timePart = Date.now().toString(36).slice(-4).toUpperCase();
@@ -45,13 +38,10 @@ export function ConfirmationModal({
   const [referenceInput, setReferenceInput] = useState<string>('');
   const [stockError, setStockError] = useState<string | null>(null);
 
-  const subtotal = useMemo(
-    () =>
-      cart.reduce((acc, item) => acc + item.product.price * item.quantity, 0),
-    [cart]
-  );
-  const iva = subtotal * IVA_RATE;
-  const total = subtotal + iva;
+const { subtotal, iva, total } = useMemo(
+  () => calculateTotals(cart),
+  [cart]
+);
 
   const parsedCashReceived = useMemo(() => {
     const parsed = Number.parseFloat(cashReceivedInput);
